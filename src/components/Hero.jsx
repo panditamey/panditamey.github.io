@@ -1,48 +1,45 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
 
-import { styles } from "../styles";
-import { ComputersCanvas } from "./canvas";
+import { profile } from "../constants";
+import Spider from "./Spider";
+import Web from "./Web";
 
 const Hero = () => {
+  const hubRef = useRef(null);
+
   return (
-    <section className={`relative w-full h-screen mx-auto`}>
-      <div
-        className={`absolute inset-0 top-[120px]  max-w-7xl mx-auto ${styles.paddingX} flex flex-row items-start gap-5`}
-      >
-        {/* <div className='flex flex-col justify-center items-center mt-5'>
-          <div className='w-5 h-5 rounded-full bg-[#915EFF]' />
-          <div className='w-1 sm:h-80 h-40 violet-gradient' />
-        </div> */}
-
-        <div>
-          <h1 className={`${styles.heroHeadText} text-white`}>
-            Hi, I'm <span className='text-[#00D1FF]'>Amey Pandit</span>
+    <section className='relative overflow-hidden border-b-4 border-ink bg-orb'>
+      <Web hubRef={hubRef} />
+      <div className='shell pointer-events-none relative grid min-h-[min(100svh,860px)] content-end gap-4 pb-12 pt-20 md:grid-cols-[1.35fr_1fr] md:items-center md:content-center md:pb-16'>
+        <div className='pointer-events-auto md:order-1'>
+          <h1 className='font-display text-[clamp(3.6rem,11.5vw,9rem)] uppercase leading-[0.88]'>
+            Amey
+            <br />
+            Pandit
           </h1>
-          <p className={`${styles.heroSubText} mt-2 text-white-100`}>
-            I love development and <br className='sm:block hidden' />
-            interacting with web and android applications.
-          </p>
-        </div>
-      </div>
-
-      {/* <ComputersCanvas /> */}
-
-      <div className='absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center'>
-        <a href='#about'>
-          <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
-            <motion.div
-              animate={{
-                y: [0, 24, 0],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                repeatType: "loop",
-              }}
-              className='w-3 h-3 rounded-full bg-secondary mb-1'
-            />
+          <div className='mt-6 max-w-lg border-4 border-ink bg-white p-5 sm:p-6'>
+            <p className='text-lg font-medium leading-snug sm:text-xl'>
+              I&rsquo;m an AI and full-stack engineer in Mumbai. I train the models, build the
+              product around them and keep both running in production.
+            </p>
+            <div className='mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 font-bold'>
+              <a href='#contact' className='button'>
+                Get in touch
+              </a>
+              <a href={profile.linkedin} target='_blank' rel='noreferrer' className='text-link'>
+                LinkedIn
+              </a>
+              <a href={profile.github} target='_blank' rel='noreferrer' className='text-link'>
+                GitHub
+              </a>
+            </div>
           </div>
-        </a>
+        </div>
+        <div className='order-first flex justify-center md:order-2'>
+          <div ref={hubRef}>
+            <Spider className='w-40 sm:w-52 md:w-72' />
+          </div>
+        </div>
       </div>
     </section>
   );

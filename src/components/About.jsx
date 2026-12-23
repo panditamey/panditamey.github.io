@@ -1,62 +1,41 @@
-import React from "react";
-import Tilt from "react-tilt";
-import { motion } from "framer-motion";
+import { awards, education, skills } from "../constants";
 
-import { styles } from "../styles";
-import { services } from "../constants";
-import { SectionWrapper } from "../hoc";
-import { fadeIn, textVariant } from "../utils/motion";
-
-const ServiceCard = ({ index, title, icon }) => (
-  <Tilt className='xs:w-[250px] w-full'>
-    <motion.div
-      variants={fadeIn("right", "spring", index * 0.5, 0.75)}
-      className='w-full green-pink-gradient p-[1px] rounded-[20px] shadow-card'
-    >
-      <div
-        options={{
-          max: 45,
-          scale: 1,
-          speed: 450,
-        }}
-        className='bg-tertiary rounded-[20px] py-5 px-12 min-h-[280px] flex justify-evenly items-center flex-col'
-      >
-        <img
-          src={icon}
-          alt='web-development'
-          className='w-16 h-16 object-contain'
-        />
-
-        <h3 className='text-white text-[20px] font-bold text-center'>
-          {title}
-        </h3>
+const About = () => (
+  <section id='skills' className='shell grid scroll-mt-12 gap-16 py-16 sm:py-24 lg:grid-cols-[1.5fr_1fr]'>
+    <div>
+      <h2 className='heading'>Skills</h2>
+      <dl className='mt-10'>
+        {skills.map(({ group, items }) => (
+          <div key={group} className='border-t-4 border-ink py-4 sm:grid sm:grid-cols-[11rem_1fr] sm:gap-6'>
+            <dt className='text-lg font-bold'>{group}</dt>
+            <dd className='text-lg leading-snug'>{items.join(", ")}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div className='space-y-12 lg:pt-4'>
+      <div>
+        <h2 className='font-display text-2xl'>Education</h2>
+        <ul className='mt-4 space-y-4 text-lg leading-snug'>
+          {education.map(({ school, course, date }) => (
+            <li key={school}>
+              <h3 className='font-bold'>{school}</h3>
+              <p>{course}</p>
+              <p>{date}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-    </motion.div>
-  </Tilt>
+      <div>
+        <h2 className='font-display text-2xl leading-tight'>Awards at Sportz Interactive</h2>
+        <ul className='mt-4 space-y-1.5 text-lg'>
+          {awards.map((award) => (
+            <li key={award}>{award}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
 );
 
-const About = () => {
-  return (
-    <>
-      <motion.div variants={textVariant()}>
-        <p className={styles.sectionSubText}>Introduction</p>
-        <h2 className={styles.sectionHeadText}>About Me.</h2>
-      </motion.div>
-
-      <motion.p
-        variants={fadeIn("", "", 0.1, 1)}
-        className='mt-4 text-secondary text-[17px] max-w-3xl leading-[30px]'
-      >
-        I am a highly motivated and experienced software developer specializing in full-stack web and mobile app development. With proficiency in Python, MERN and Flutter, I have worked on projects utilizing frameworks like Django, Flutter, and Firebase. I have interned at eYantra, AsTheTech, and Techq Konnect Technologies, gaining valuable experience in pest control app development, code optimization, and backend deployment. Pursuing a degree in Engineering, I am known for my strong problem-solving abilities and a deep passion for creating impactful software solutions.
-      </motion.p>
-
-      {/* <div className='mt-20 flex flex-wrap gap-10'>
-        {services.map((service, index) => (
-          <ServiceCard key={service.title} index={index} {...service} />
-        ))}
-      </div> */}
-    </>
-  );
-};
-
-export default SectionWrapper(About, "about");
+export default About;
