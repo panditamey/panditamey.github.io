@@ -17,6 +17,18 @@ export const navLinks = [
 
 export const projects = [
   {
+    name: "TrackMem",
+    context: "Open source, PyTorch",
+    description:
+      "Tracks small, fast objects such as shuttlecocks and tennis balls. It remembers how they were moving, so it copes better when they blur or leave the frame.",
+    result: "0.931 F1 on badminton, against 0.915 for TrackNetV5 trained the same way",
+    link: {
+      label: "See the code",
+      href: "https://github.com/panditamey/TrackMem",
+    },
+    tags: ["PyTorch", "Object tracking", "Learned memory"],
+  },
+  {
     name: "FlareX",
     context: "Sportz Interactive",
     description:
@@ -103,14 +115,14 @@ export const internships = [
 
 export const education = [
   {
-    school: "IIT Kharagpur",
-    course: "Postgraduate certification, AI and ML",
-    date: "2026 – Present",
-  },
-  {
     school: "University of Mumbai",
     course: "B.E. Information Technology, GPA 9.49/10",
     date: "2020 – 2024",
+  },
+  {
+    school: "IIT Kharagpur",
+    course: "Postgraduate certification, AI and ML",
+    date: "2026 – Present",
   },
 ];
 

@@ -7,8 +7,11 @@ const REACH = 170;
 // Uneven spacing, fixed so the web looks the same on every visit.
 const wobble = (n) => Math.sin(n * 12.9898) * 0.5;
 
-/** A web centred on `hubRef` whose threads are pulled towards the pointer. */
-const Web = ({ hubRef }) => {
+/**
+ * A web centred on `hubRef` whose threads are pulled towards the pointer, or
+ * towards `walker` ({ x, y } motion values) when something is walking on it.
+ */
+const Web = ({ hubRef, walker, color = "#14130f" }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -55,7 +58,7 @@ const Web = ({ hubRef }) => {
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#14130f";
+      ctx.strokeStyle = color;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       nodes.forEach((spoke, s) => {
@@ -124,17 +127,25 @@ const Web = ({ hubRef }) => {
     const area = canvas.parentElement;
     const observer = new ResizeObserver(build);
     observer.observe(canvas);
-    if (!still) {
+    const follow = () => {
+      pointer.x = walker.x.get();
+      pointer.y = walker.y.get();
+      pointer.active = true;
+      wake();
+    };
+    const unfollow = walker ? [walker.x.on("change", follow), walker.y.on("change", follow)] : [];
+    if (!walker && !still) {
       area.addEventListener("pointermove", move);
       area.addEventListener("pointerleave", leave);
     }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      unfollow.forEach((stop) => stop());
       area.removeEventListener("pointermove", move);
       area.removeEventListener("pointerleave", leave);
     };
-  }, [hubRef]);
+  }, [hubRef, walker, color]);
 
   return <canvas ref={canvasRef} aria-hidden='true' className='absolute inset-0 h-full w-full' />;
 };

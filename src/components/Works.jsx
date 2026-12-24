@@ -1,22 +1,32 @@
+import * as m from "motion/react-m";
+
 import { projects } from "../constants";
-import { Leaderboard, Microphone, Tracking, Wicket } from "./PanelArt";
+import { Leaderboard, Microphone, Rally, Tracking, Wicket } from "./PanelArt";
 
 const panels = {
   FlareX: { Art: Leaderboard, shape: "panel-a md:col-span-7" },
   "AI Auto-Commentary": { Art: Microphone, shape: "panel-b md:col-span-5" },
   "AI Auto-Scoring": { Art: Tracking, shape: "panel-c md:col-span-5" },
   CricMate: { Art: Wicket, shape: "panel-d md:col-span-7" },
+  TrackMem: { Art: Rally, shape: "md:col-span-12", inner: "lg:grid lg:grid-cols-[7fr_5fr]" },
 };
 
 const Works = () => (
-  <section id='work' className='shell scroll-mt-12 py-16 sm:py-24'>
-    <h2 className='heading'>Selected work</h2>
+  <section id='work' className='shell scroll-mt-[46px] py-16 sm:py-24'>
+    <h2 className='heading'>Things I've built</h2>
     <ul className='mt-10 grid gap-y-4 md:grid-cols-12'>
-      {projects.map(({ name, context, description, result, link }) => {
-        const { Art, shape } = panels[name];
+      {projects.map(({ name, context, description, result, link }, i) => {
+        const { Art, shape, inner = "" } = panels[name];
         return (
-          <li key={name} className={`panel ${shape}`}>
-            <article className='panel-inner'>
+          <m.li
+            key={name}
+            className={`panel ${shape}`}
+            initial={{ y: 70, rotate: i % 2 ? 2 : -2 }}
+            whileInView={{ y: 0, rotate: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ type: "spring", stiffness: 90, damping: 15 }}
+          >
+            <article className={`panel-inner ${inner}`}>
               <Art />
               <div className='panel-text p-5 sm:p-7'>
                 <h3 className='font-display text-2xl leading-tight'>{name}</h3>
@@ -35,7 +45,7 @@ const Works = () => (
                 )}
               </div>
             </article>
-          </li>
+          </m.li>
         );
       })}
     </ul>

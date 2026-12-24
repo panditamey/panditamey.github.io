@@ -1,7 +1,7 @@
 import { awards, education, skills } from "../constants";
 
 const About = () => (
-  <section id='skills' className='shell grid scroll-mt-12 gap-16 py-16 sm:py-24 lg:grid-cols-[1.5fr_1fr]'>
+  <section id='skills' className='shell grid scroll-mt-[46px] gap-16 py-16 sm:py-24 lg:grid-cols-[1.5fr_1fr]'>
     <div>
       <h2 className='heading'>Skills</h2>
       <dl className='mt-10'>

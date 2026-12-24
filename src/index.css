@@ -29,7 +29,7 @@
   }
 
   .heading {
-    @apply font-display text-4xl leading-none sm:text-6xl;
+    @apply font-display text-[clamp(1.75rem,9.6vw,2.25rem)] leading-none sm:text-6xl;
   }
 
   .text-link {
@@ -103,6 +103,56 @@
 
 .spider-leg:nth-child(3) {
   animation-delay: 3.4s;
+}
+
+/* The web tears through the bottom of the page. */
+.contact {
+  clip-path: polygon(
+    0% 34px,
+    5% 8px,
+    9% 40px,
+    16% 0px,
+    21% 30px,
+    27% 12px,
+    33% 44px,
+    41% 4px,
+    47% 34px,
+    54% 14px,
+    59% 42px,
+    67% 0px,
+    73% 32px,
+    79% 10px,
+    85% 44px,
+    92% 6px,
+    100% 36px,
+    100% 100%,
+    0 100%
+  );
+}
+
+/* Comic lettering: an ink outline and a hard drop behind each letter. */
+.shout {
+  -webkit-text-stroke: 0.09em #14130f;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  filter: drop-shadow(0.05em 0.05em 0 #14130f);
+}
+
+[data-running="true"] .spider-leg {
+  animation: scuttle 0.13s infinite alternate ease-in-out;
+}
+
+[data-running="true"] .spider-leg:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes scuttle {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
 }
 
 @keyframes twitch {

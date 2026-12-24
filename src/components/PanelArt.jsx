@@ -2,12 +2,12 @@ const INK = "#14130f";
 const ORB = "#ffc51f";
 const LEAF = "#1d5a40";
 
-const Frame = ({ id, background, dots, children }) => (
+const Frame = ({ id, background, dots, className = "", children }) => (
   <svg
     viewBox='0 0 640 300'
     preserveAspectRatio='xMidYMid slice'
     aria-hidden='true'
-    className='block h-56 w-full border-b-4 border-ink sm:h-72'
+    className={`block h-56 w-full border-b-4 border-ink sm:h-72 ${className}`}
   >
     <defs>
       <pattern id={id} width='12' height='12' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'>
@@ -108,4 +108,103 @@ const Wicket = () => (
   </Frame>
 );
 
-export { Leaderboard, Microphone, Tracking, Wicket };
+// Court positions: x runs -1 to 1 across, z runs 0 (near baseline) to 1 (far), h is height.
+const project = (x, z, h = 0) => {
+  const depth = 1 / (1 + 2 * z);
+  return { x: 320 + 262 * x * depth, y: 14 + (270 - h) * depth, depth };
+};
+
+const line = (...points) =>
+  `M${points
+    .map(([x, z, h]) => project(x, z, h))
+    .map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join("L")}`;
+
+const COURT = line([-1, 0], [-1, 1], [1, 1], [1, 0]) + "Z";
+const MARKINGS = [
+  line([-0.75, 0], [-0.75, 1]),
+  line([0.75, 0], [0.75, 1]),
+  line([-0.75, 0.23], [0.75, 0.23]),
+  line([-0.75, 0.77], [0.75, 0.77]),
+  line([0, 0.23], [0, 0.77]),
+].join("");
+const NET = line([-1.1, 0.5], [-1.1, 0.5, 62], [1.1, 0.5, 62], [1.1, 0.5]) + "Z";
+const NET_CORDS = [
+  ...Array.from({ length: 33 }, (_, i) => -1.1 + ((i + 1) / 34) * 2.2).map((x) =>
+    line([x, 0.5], [x, 0.5, 62])
+  ),
+  ...[16, 31, 46].map((h) => line([-1.1, 0.5, h], [1.1, 0.5, h])),
+].join("");
+
+const arc = (from, to, lift) => (t) =>
+  project(
+    from[0] + (to[0] - from[0]) * t,
+    from[1] + (to[1] - from[1]) * t,
+    from[2] + (to[2] - from[2]) * t + 4 * lift * t * (1 - t)
+  );
+const incoming = arc([-0.62, 1, 90], [0.24, 0.2, 0], 150);
+const rebound = arc([0.24, 0.2, 0], [0.58, 0.02, 138], 34);
+const steps = (path, count) =>
+  Array.from({ length: count }, (_, i) => path(i / count)).map(
+    (p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`
+  );
+
+const FLIGHT = [...steps(incoming, 24), ...steps(rebound, 10)].join(" ");
+const REMEMBERED = [incoming(0.06), incoming(0.3), incoming(0.54), incoming(0.78), rebound(0.42)];
+const BOUNCE = incoming(1);
+const NOW = rebound(1);
+
+const TennisBall = ({ x, y, r }) => (
+  <g transform={`translate(${x} ${y}) rotate(-20)`}>
+    <circle r={r} fill={ORB} />
+    <path
+      d={`M${-r * 0.72} ${-r * 0.7}Q${-r * 0.05} 0 ${-r * 0.72} ${r * 0.7}M${r * 0.72} ${-r * 0.7}Q${r * 0.05} 0 ${r * 0.72} ${r * 0.7}`}
+      fill='none'
+      stroke='#fff'
+      strokeWidth='4'
+    />
+    <circle r={r} fill='none' />
+  </g>
+);
+
+const corners = (x, y, half, arm) =>
+  [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ]
+    .map(([sx, sy]) => {
+      const cx = x + sx * half;
+      const cy = y + sy * half;
+      return `M${cx} ${cy - sy * arm}V${cy}H${cx - sx * arm}`;
+    })
+    .join("");
+
+// A rally on a tennis court. White balls are the positions the tracker remembers.
+const Rally = () => (
+  <Frame
+    id='dots-rally'
+    background={LEAF}
+    dots='#2f7d5b'
+    className='lg:h-full lg:min-h-[20rem] lg:border-b-0 lg:border-r-4'
+  >
+    <rect width='640' height='300' fill='url(#dots-rally)' stroke='none' />
+    <path d={COURT} fill='#3f8f68' stroke='#fff' strokeWidth='4' />
+    <path d={MARKINGS} fill='none' stroke='#fff' strokeWidth='3' />
+    <path d={NET_CORDS} fill='none' strokeWidth='1' />
+    <path d={NET} fill='none' strokeWidth='3' />
+    <path d={line([-1.1, 0.5, 62], [1.1, 0.5, 62])} stroke='#fff' strokeWidth='6' />
+    <ellipse cx={BOUNCE.x} cy={BOUNCE.y} rx='24' ry='9' fill={INK} stroke='none' />
+    <polyline points={FLIGHT} fill='none' stroke={INK} strokeWidth='9' />
+    <polyline points={FLIGHT} fill='none' stroke={ORB} strokeWidth='4' />
+    {REMEMBERED.map((p) => (
+      <circle key={p.x} cx={p.x} cy={p.y} r={22 * p.depth} fill='#fff' strokeWidth='3.5' />
+    ))}
+    <TennisBall x={NOW.x} y={NOW.y} r={27} />
+    <path d={corners(NOW.x, NOW.y, 47, 22)} fill='none' strokeWidth='15' />
+    <path d={corners(NOW.x, NOW.y, 47, 22)} fill='none' stroke={ORB} strokeWidth='7' />
+  </Frame>
+);
+
+export { Leaderboard, Microphone, Rally, Tracking, Wicket };

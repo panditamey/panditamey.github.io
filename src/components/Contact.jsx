@@ -1,30 +1,109 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
+import * as m from "motion/react-m";
+import { useInView, useMotionValueEvent, useReducedMotion, useSpring, useVelocity } from "motion/react";
 
 import { profile } from "../constants";
+import Spider from "./Spider";
+import Web from "./Web";
 
 const { VITE_SERVICE_ID, VITE_TEMPLATE_ID, VITE_PUBLIC_KEY } = import.meta.env;
 const canSend = Boolean(VITE_SERVICE_ID && VITE_TEMPLATE_ID && VITE_PUBLIC_KEY);
 
-// Corner web: threads strung between spokes that fan out from the top right.
-const ANGLES = [90, 108, 124, 141, 158, 180].map((deg) => (deg * Math.PI) / 180);
-const RADII = [60, 105, 160, 225, 300, 385];
-const at = (angle, r) => `${(400 + Math.cos(angle) * r).toFixed(1)} ${(Math.sin(angle) * r).toFixed(1)}`;
-const cornerWeb = [
-  ...ANGLES.map((a) => `M400 0L${at(a, 420)}`),
-  ...RADII.flatMap((r) =>
-    ANGLES.slice(1).map((a, i) => {
-      const previous = ANGLES[i];
-      return `M${at(previous, r)}Q${at((a + previous) / 2, r * 0.86)} ${at(a, r)}`;
-    })
-  ),
-].join("");
+// How far from the pointer the spider stops: close, but it doesn't bite.
+const GAP = 120;
+
+/** A spider that lives at the hub and runs across the web after the pointer. */
+const useChase = (areaRef, hubRef) => {
+  const still = useReducedMotion();
+  const run = still ? { stiffness: 90, damping: 19 } : { stiffness: 120, damping: 15 };
+  const x = useSpring(0, run);
+  const y = useSpring(-200, run);
+  const rotate = useSpring(0, { stiffness: 160, damping: still ? 26 : 17 });
+  const inView = useInView(areaRef, { amount: 0.35 });
+
+  useEffect(() => {
+    const area = areaRef.current;
+    let awake = false;
+
+    // Turn the short way round; the drawing faces down, which is 90 degrees.
+    const turn = (degrees) => {
+      const now = rotate.get();
+      rotate.set(now + ((((degrees - now) % 360) + 540) % 360) - 180);
+    };
+    const goHome = () => {
+      const box = area.getBoundingClientRect();
+      const hub = hubRef.current.getBoundingClientRect();
+      const home = { x: hub.left - box.left, y: hub.top - box.top };
+      if (!awake) x.jump(home.x);
+      awake = true;
+      x.set(home.x);
+      y.set(home.y);
+      turn(0);
+    };
+    const chase = (clientX, clientY) => {
+      const box = area.getBoundingClientRect();
+      const px = clientX - box.left;
+      const py = clientY - box.top;
+      const dx = px - x.get();
+      const dy = py - y.get();
+      const distance = Math.hypot(dx, dy);
+      if (distance < 1) return;
+      turn((Math.atan2(dy, dx) * 180) / Math.PI - 90);
+      if (distance > GAP) {
+        x.set(px - (dx / distance) * GAP);
+        y.set(py - (dy / distance) * GAP);
+      }
+    };
+    const onPointer = (e) => chase(e.clientX, e.clientY);
+    // Lifting a finger also counts as leaving, so only a mouse sends it home.
+    const onLeave = (e) => e.pointerType === "mouse" && goHome();
+    const onFocus = (e) => {
+      if (!e.target.matches(":focus-visible")) return;
+      const box = e.target.getBoundingClientRect();
+      chase(box.right, box.top + box.height / 2);
+    };
+
+    if (!inView) return undefined;
+    goHome();
+    const observer = new ResizeObserver(goHome);
+    observer.observe(area);
+    area.addEventListener("pointermove", onPointer);
+    area.addEventListener("pointerdown", onPointer);
+    area.addEventListener("pointerleave", onLeave);
+    area.addEventListener("focusin", onFocus);
+    return () => {
+      observer.disconnect();
+      area.removeEventListener("pointermove", onPointer);
+      area.removeEventListener("pointerdown", onPointer);
+      area.removeEventListener("pointerleave", onLeave);
+      area.removeEventListener("focusin", onFocus);
+    };
+  }, [areaRef, hubRef, inView, rotate, x, y]);
+
+  return useMemo(() => ({ x, y, rotate }), [x, y, rotate]);
+};
+
+const slab = "inline-block border-4 border-ink font-bold text-ink shadow-[6px_6px_0_#14130f]";
+const grab = { whileHover: { scale: 1.06, rotate: 0 }, whileTap: { scale: 0.96 } };
 
 const emptyForm = { name: "", email: "", message: "" };
 
 const Contact = () => {
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState("idle");
+  const areaRef = useRef(null);
+  const hubRef = useRef(null);
+  const spiderRef = useRef(null);
+  const spider = useChase(areaRef, hubRef);
+  const vx = useVelocity(spider.x);
+  const vy = useVelocity(spider.y);
+
+  const scuttle = () => {
+    spiderRef.current.dataset.running = Math.hypot(vx.get(), vy.get()) > 60;
+  };
+  useMotionValueEvent(vx, "change", scuttle);
+  useMotionValueEvent(vy, "change", scuttle);
 
   const handleChange = ({ target: { name, value } }) => setForm({ ...form, [name]: value });
 
@@ -54,37 +133,68 @@ const Contact = () => {
   };
 
   return (
-    <section id='contact' className='relative overflow-hidden bg-leaf text-white'>
-      <svg
-        viewBox='0 0 400 400'
+    <section id='contact' ref={areaRef} className='contact relative overflow-hidden bg-leaf text-white'>
+      <Web hubRef={hubRef} walker={spider} color='#79ad93' />
+      <div
+        ref={hubRef}
+        className='absolute bottom-36 left-1/2 h-0 w-0 lg:bottom-auto lg:left-[78%] lg:top-[68%]'
+      />
+      <m.div
+        ref={spiderRef}
         aria-hidden='true'
-        className='absolute right-0 top-0 w-40 sm:w-80 lg:w-[26rem]'
+        className='pointer-events-none absolute left-0 top-0 h-0 w-0'
+        style={spider}
       >
-        <path d={cornerWeb} fill='none' stroke='#fff' strokeWidth='1.8' />
-      </svg>
-      <div className='shell relative py-20 sm:py-28'>
-        <h2 className='heading'>Contact</h2>
-        <address className='mt-10 text-lg not-italic'>
-          <a
+        <Spider className='-ml-[70px] -mt-[91px] w-[140px] max-w-none lg:-ml-[100px] lg:-mt-[130px] lg:w-[200px]' />
+      </m.div>
+      <div className='shell relative pb-80 pt-28 sm:pt-36 lg:pb-32'>
+        <m.h2
+          className='shout origin-left font-display text-[20vw] sm:text-[13vw] leading-[0.95] lg:text-[8.5rem]'
+          initial={{ scale: 0.6, rotate: 5 }}
+          whileInView={{ scale: 1, rotate: -4 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ type: "spring", stiffness: 170, damping: 11 }}
+        >
+          Say hi.
+          <span className='block text-orb'>I don't bite.</span>
+        </m.h2>
+        <address className='mt-14 not-italic'>
+          <m.a
             href={`mailto:${profile.email}`}
-            className='text-link break-words text-2xl font-bold sm:text-4xl'
+            className={`${slab} bg-orb px-4 py-3 text-[clamp(1.05rem,5.2vw,1.5rem)] sm:px-7 sm:py-4 sm:text-4xl`}
+            style={{ rotate: 2 }}
+            {...grab}
           >
             {profile.email}
-          </a>
-          <p className='mt-6 flex flex-wrap gap-x-6 gap-y-2'>
-            <a href={profile.linkedin} target='_blank' rel='noreferrer' className='text-link font-bold'>
+          </m.a>
+          <div className='mt-8 flex flex-wrap items-center gap-5 text-xl'>
+            <m.a
+              href={profile.linkedin}
+              target='_blank'
+              rel='noreferrer'
+              className={`${slab} bg-white px-5 py-2`}
+              style={{ rotate: -3 }}
+              {...grab}
+            >
               LinkedIn
-            </a>
-            <a href={profile.github} target='_blank' rel='noreferrer' className='text-link font-bold'>
+            </m.a>
+            <m.a
+              href={profile.github}
+              target='_blank'
+              rel='noreferrer'
+              className={`${slab} bg-white px-5 py-2`}
+              style={{ rotate: 3 }}
+              {...grab}
+            >
               GitHub
-            </a>
-            <span>{profile.location}</span>
-          </p>
+            </m.a>
+            <span className='bg-ink px-3 py-1 text-lg'>{profile.location}</span>
+          </div>
         </address>
 
         {/* The form needs EmailJS keys at build time; without them, only the links show. */}
         {canSend && (
-          <form onSubmit={handleSubmit} className='mt-12 max-w-2xl space-y-5'>
+          <form onSubmit={handleSubmit} className='mt-12 max-w-2xl space-y-5 border-4 border-ink bg-white p-5 text-ink sm:p-8'>
             <label className='block'>
               <span className='mb-2 block font-medium'>Name</span>
               <input
@@ -119,7 +229,7 @@ const Contact = () => {
                 className='field'
               />
             </label>
-            <button type='submit' disabled={status === "sending"} className='button hover:bg-orb hover:text-ink'>
+            <button type='submit' disabled={status === "sending"} className='button'>
               {status === "sending" ? "Sending…" : "Send message"}
             </button>
             <p role='status'>
