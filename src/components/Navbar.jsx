@@ -2,22 +2,27 @@ import { useEffect, useRef, useState } from "react";
 import * as m from "motion/react-m";
 import { MotionConfig, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from "motion/react";
 
+import posts from "virtual:posts";
+
 import { navLinks, profile } from "../constants";
 import Spider from "./Spider";
 
+const links = navLinks.filter(({ id }) => id !== "blog" || posts.length > 0);
+
 /** The id of the section being read, or "" while the hero is showing. */
-const useCurrentSection = () => {
-  const [current, setCurrent] = useState("");
+const useCurrentSection = (page) => {
+  const [current, setCurrent] = useState(page);
 
   useEffect(() => {
+    if (page) return undefined;
     const update = () => {
       const { scrollHeight } = document.documentElement;
       // The last section can be too short to reach the middle of the screen.
       const atEnd = window.scrollY + window.innerHeight >= scrollHeight - 4;
-      const passed = navLinks.filter(
+      const passed = links.filter(
         ({ id }) => document.getElementById(id).getBoundingClientRect().top < window.innerHeight * 0.4
       );
-      setCurrent((atEnd ? navLinks : passed).at(-1)?.id ?? "");
+      setCurrent((atEnd ? links : passed).at(-1)?.id ?? "");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -26,7 +31,7 @@ const useCurrentSection = () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [page]);
 
   return current;
 };
@@ -45,8 +50,10 @@ const barPath = (width, base, x, sag) =>
   `C${x + 26} ${base + sag} ${x + SPREAD / 2} ${base} ${x + SPREAD} ${base}` +
   `H${width + 4}V-4Z`;
 
-const Navbar = () => {
-  const current = useCurrentSection();
+/** Pages other than the home page pass the id of the link they belong to. */
+const Navbar = ({ page = "" }) => {
+  const current = useCurrentSection(page);
+  const home = page ? "/" : "";
   const [hovered, setHovered] = useState(null);
   const [visible, setVisible] = useState(false);
   const headerRef = useRef(null);
@@ -75,7 +82,7 @@ const Navbar = () => {
     const place = () => {
       width.set(header.offsetWidth);
       base.set(header.offsetHeight - 2);
-      const box = header.querySelector(`[href="#${target}"]`).getBoundingClientRect();
+      const box = header.querySelector(`[data-nav="${target}"]`).getBoundingClientRect();
       // The name is hidden on phones, so there the spider waits out of sight.
       const shown = box.width > 0;
       if (shown) {
@@ -118,14 +125,15 @@ const Navbar = () => {
           <Spider className='-ml-3.5 -mt-[5px] w-7 max-w-none sm:-ml-5 sm:-mt-[7px] sm:w-10' />
         </m.div>
         <nav aria-label='Main' className='shell relative flex items-center justify-between'>
-          <a href='#' {...follow("")} className='hidden py-3 font-display text-xl sm:block'>
+          <a href={home || "#"} data-nav='' {...follow("")} className='hidden py-3 font-display text-xl sm:block'>
             {profile.name}
           </a>
-          <ul className='flex w-full justify-between font-bold sm:w-auto sm:gap-10'>
-            {navLinks.map(({ id, title }) => (
+          <ul className='flex w-full justify-between text-[clamp(0.8rem,4vw,1rem)] font-bold sm:w-auto sm:gap-10'>
+            {links.map(({ id, title }) => (
               <li key={id}>
                 <m.a
-                  href={`#${id}`}
+                  href={page === id ? `/${id}/` : `${home}#${id}`}
+                  data-nav={id}
                   aria-current={current === id ? "location" : undefined}
                   {...follow(id)}
                   className='block py-3.5'

@@ -133,7 +133,7 @@ const Contact = () => {
   };
 
   return (
-    <section id='contact' ref={areaRef} className='contact relative overflow-hidden bg-leaf text-white'>
+    <section id='contact' ref={areaRef} className='contact relative -mt-11 overflow-hidden bg-leaf text-white'>
       <Web hubRef={hubRef} walker={spider} color='#79ad93' />
       <div
         ref={hubRef}

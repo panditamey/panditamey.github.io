@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}", "./scripts/blog.js"],
   theme: {
     extend: {
       // Taken from the black-and-yellow garden spider and the leaves it lives in.

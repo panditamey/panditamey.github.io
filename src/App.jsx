@@ -1,6 +1,6 @@
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 
-import { About, Contact, Experience, Hero, Navbar, Works } from "./components";
+import { About, Blog, Contact, Experience, Hero, Navbar, Works } from "./components";
 
 const App = () => (
   <LazyMotion features={domAnimation} strict>
@@ -11,6 +11,7 @@ const App = () => (
         <Works />
         <Experience />
         <About />
+        <Blog />
         <Contact />
       </main>
     </MotionConfig>
