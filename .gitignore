@@ -28,3 +28,6 @@ dist-ssr
 # vscode
 .vscode
 *.pdf
+
+# cloudflare
+.wrangler
