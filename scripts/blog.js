@@ -150,7 +150,7 @@ const postPage = (home, post) =>
           ${post.cover ? "" : cornerWeb}
           <div class="shell relative pb-12 pt-16 sm:pt-24 lg:flex lg:min-h-[36rem] lg:flex-col lg:justify-center lg:py-20">
             <div class="${post.cover ? "lg:max-w-[52%]" : "max-w-4xl"}">
-              <h1 class="shout -rotate-2 font-display text-[clamp(2.1rem,10.5vw,3.75rem)] leading-[1.05] text-white lg:text-[clamp(3.25rem,5.2vw,4.25rem)]">${escape(post.title)}</h1>
+              <h1 class="shout -rotate-2 font-display text-[clamp(1.75rem,9.9vw,3.75rem)] leading-[1.05] text-white lg:text-[clamp(2.75rem,4.7vw,4rem)]">${escape(post.title)}</h1>
               <p class="mt-8 max-w-xl text-xl font-medium leading-snug">${escape(post.description)}</p>
               <p class="mt-5 font-bold">${byline(post)}</p>
             </div>
