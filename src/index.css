@@ -74,46 +74,8 @@
   @apply list-decimal space-y-2 pl-6;
 }
 
-/* Quotes are speech bubbles; quotes in a row take turns, like a conversation. */
 .post blockquote {
-  @apply relative mb-9 w-fit max-w-[min(26rem,88%)] border-4 border-ink bg-orb px-6 py-4 font-medium leading-snug;
-  border-radius: 28px;
-}
-
-.post blockquote::after {
-  content: "";
-  position: absolute;
-  left: 34px;
-  top: 100%;
-  width: 30px;
-  height: 24px;
-  background: linear-gradient(to bottom right, #14130f 50%, transparent 51%);
-}
-
-.post blockquote + blockquote {
-  @apply bg-white sm:ml-52;
-  margin-left: auto;
-}
-
-.post blockquote + blockquote::after {
-  left: auto;
-  right: 34px;
-  transform: scaleX(-1);
-}
-
-.post blockquote + blockquote + blockquote {
-  @apply ml-0 bg-orb;
-}
-
-.post blockquote + blockquote + blockquote::after {
-  left: 34px;
-  right: auto;
-  transform: none;
-}
-
-/* The opening letter sits in its own little panel. */
-.post > p:first-child::first-letter {
-  @apply float-left mr-3 mt-1.5 border-4 border-ink bg-orb px-3 py-2 font-display text-5xl leading-none;
+  @apply border-4 border-ink bg-orb p-5 font-medium;
 }
 
 .post :not(pre) > code {
@@ -150,41 +112,6 @@
 
 .post td {
   @apply border-t-2 border-ink px-4 py-2.5;
-}
-
-/* A post in a list: cover on one side, the whole card is the link. */
-.post-card {
-  @apply relative border-4 border-ink bg-white transition duration-200 md:grid md:grid-cols-[5fr_7fr];
-  box-shadow: 8px 8px 0 #14130f;
-}
-
-.post-card a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.post-card:hover,
-.post-card:focus-within {
-  transform: translate(-4px, -4px) rotate(-0.6deg);
-  box-shadow: 14px 14px 0 #14130f;
-}
-
-/* The cover leans into the title, like two panels on a comic page. */
-@media (min-width: 1024px) {
-  .cover {
-    clip-path: polygon(110px 0, 100% 0, 100% 100%, 0 100%);
-  }
-
-  .cover img {
-    clip-path: polygon(116px 0, 100% 0, 100% 100%, 6px 100%);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
 }
 
 /* A panel is an ink shape with the same shape, slightly smaller, inside it. */

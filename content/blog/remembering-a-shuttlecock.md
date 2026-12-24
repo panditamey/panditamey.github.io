@@ -2,7 +2,6 @@
 title: Remembering a shuttlecock you can't see
 date: 2026-12-24
 description: TrackMem gives a ball tracker a memory. The hard part was stopping that memory from believing itself.
-cover: /blog/shuttle-cover.svg
 ---
 
 A smashed shuttlecock is a white smear a few pixels wide. It crosses white court lines, vanishes behind a racket, leaves the top of the frame and drops back in somewhere else.
@@ -32,27 +31,13 @@ The first line is school physics. `corr` is a learned correction, up to 8 pixels
 
 The last line matters most. Each step without a sighting makes the guess less certain, so the area it covers grows. The detector gets that area as a hint about where to look.
 
-### Try to lose it
-
-Slide the blind over the shuttle. The dashed circle is the memory's guess, and it widens the longer the shuttle is hidden. Then turn the memory off.
-
-<div id="shuttle-demo"></div>
-
-This is only the physics half, running in your browser, not the trained model. Hide the shuttle as it gets hit and you'll see why physics alone isn't enough.
+![Four video frames. The shuttle is visible in the first two. In the last two it is missing, and a dashed circle marking the memory's guess gets wider.](/blog/trackmem-guess.svg "The shuttle disappears after the second frame. The memory keeps guessing, over a wider area each time.")
 
 ## The memory that agreed with itself
 
 My first design fed the guess in at the start of the network, next to the video frames. The memory then updated itself from the final heatmap.
 
-That makes a loop:
-
-> **Memory:** I think it's over there.
-
-> **Detector:** Now that you mention it, yes.
-
-> **Memory:** Knew it.
-
-Nobody checked the video. A wrong guess could confirm itself.
+Look at the loop that makes. The memory says "it's over there". The detector, nudged by that hint, lights up over there. The memory reads the heatmap and takes it as proof. A wrong guess could confirm itself.
 
 ![Two diagrams. In the first, detection and memory feed each other in a loop. In the second, memory learns only from an evidence map made from the frames.](/blog/trackmem-loop.svg "Top: memory learns from a detection it already influenced. Bottom: memory only learns from evidence it never touched.")
 

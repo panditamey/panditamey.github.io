@@ -79,7 +79,6 @@ const parsePost = async (file, marked) => {
     date: meta.date,
     dateLabel: formatDate(meta.date),
     draft: meta.draft === "true",
-    cover: meta.cover,
     minutes: Math.max(1, Math.round(match[2].split(/\s+/).length / 220)),
     html: html.replaceAll("<table>", '<div class="table" tabindex="0"><table>').replaceAll("</table>", "</table></div>"),
   };
@@ -103,10 +102,6 @@ const byline = ({ date, dateLabel, minutes, draft }) =>
   `<time datetime="${date}">${dateLabel}</time>, ${minutes} min read${
     draft ? ' <span class="ml-2 bg-ink px-2 py-0.5 text-white">Draft</span>' : ""
   }`;
-
-/** The cover grows from the list into the post where browsers support it. */
-const cover = (post, className) =>
-  `<img src="${escape(post.cover)}" alt="" class="${className}" style="view-transition-name: cover-${post.slug}" />`;
 
 /** Reuses the home page's <head>, so fonts and icon are set in one place. */
 const page = (home, { url, title, description, type, body }) => {
@@ -147,21 +142,12 @@ const postPage = (home, post) =>
     body: `
       <article>
         <header class="relative overflow-hidden border-b-4 border-ink bg-orb">
-          ${post.cover ? "" : cornerWeb}
-          <div class="shell relative pb-12 pt-16 sm:pt-24 lg:flex lg:min-h-[36rem] lg:flex-col lg:justify-center lg:py-20">
-            <div class="${post.cover ? "lg:max-w-[52%]" : "max-w-4xl"}">
-              <h1 class="shout -rotate-2 font-display text-[clamp(1.75rem,9.9vw,3.75rem)] leading-[1.05] text-white lg:text-[clamp(2.75rem,4.7vw,4rem)]">${escape(post.title)}</h1>
-              <p class="mt-8 max-w-xl text-xl font-medium leading-snug">${escape(post.description)}</p>
-              <p class="mt-5 font-bold">${byline(post)}</p>
-            </div>
+          ${cornerWeb}
+          <div class="shell relative pb-14 pt-20 sm:pb-20 sm:pt-28">
+            <h1 class="max-w-4xl font-display text-[clamp(2rem,9vw,2.75rem)] leading-[1.02] sm:text-6xl">${escape(post.title)}</h1>
+            <p class="mt-6 max-w-2xl text-xl font-medium leading-snug">${escape(post.description)}</p>
+            <p class="mt-5 font-bold">${byline(post)}</p>
           </div>
-          ${
-            post.cover
-              ? `<div class="cover border-t-4 border-ink lg:absolute lg:inset-y-0 lg:right-0 lg:w-[46%] lg:border-0 lg:bg-ink">
-            ${cover(post, "h-72 w-full object-cover sm:h-96 lg:h-full")}
-          </div>`
-              : ""
-          }
         </header>
         <div class="shell relative">
           <div id="thread" class="hidden sm:block"></div>
@@ -190,17 +176,14 @@ const listPage = (home, posts) =>
           <p class="mt-6 max-w-xl text-xl font-medium leading-snug">${escape(FEED_DESCRIPTION)}</p>
         </div>
       </header>
-      <ul class="shell min-h-[45vh] space-y-10 py-12 sm:py-16">
+      <ul class="shell min-h-[45vh] py-12 sm:py-16">
         ${posts
           .map(
             (post) => `
-        <li class="post-card">
-          ${post.cover ? cover(post, "h-56 w-full border-b-4 border-ink object-cover md:h-full md:border-b-0 md:border-r-4") : ""}
-          <div class="p-6 sm:p-9">
-            <h2 class="font-display text-2xl leading-tight sm:text-4xl"><a href="/blog/${post.slug}/">${escape(post.title)}</a></h2>
-            <p class="mt-4 text-lg leading-snug">${escape(post.description)}</p>
-            <p class="mt-4 font-bold">${byline(post)}</p>
-          </div>
+        <li class="border-b-4 border-ink py-8 first:pt-0 last:border-0">
+          <h2 class="max-w-3xl font-display text-2xl leading-tight sm:text-4xl"><a class="hover:underline" href="/blog/${post.slug}/">${escape(post.title)}</a></h2>
+          <p class="mt-3 max-w-2xl text-lg leading-snug">${escape(post.description)}</p>
+          <p class="mt-3 font-bold">${byline(post)}</p>
         </li>`
           )
           .join("")}
